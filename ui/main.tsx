@@ -1,7 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
-import './styles/index.scss'
+import './src/index.css'
 
 // Find the root element
 const root = document.getElementById('root') as HTMLElement

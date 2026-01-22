@@ -1,26 +1,20 @@
 {
-    "name": "Plugin Name",
-    "id": "000000000000000000",
+    "name": "Fast Iterations",
+    "id": "1595925983623518791",
     "api": "1.0.0",
     "editorType": [
-        "figma",
-        "figjam",
-        "slides"
+        "figma"
     ],
-    "main": "dist/plugin/index.js",
-    "ui": "dist/ui/index.html",
+    "main": "dist/plugin/code.js",
+    "ui": "dist/ui/ui.html",
     "documentAccess": "dynamic-page",
     "networkAccess": {
         "allowedDomains": [ "none" ]
     },
     "menu": [
         {
-            "name": "Plugin Command",
-            "command": "plugin-command"
-        },
-        {
-            "name": "Plugin Command With UI",
-            "command": "plugin-command-with-ui"
+            "name": "Generate Iterations",
+            "command": "generate-iterations"
         }
     ]
 }

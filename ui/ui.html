@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flow Iterations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background: rgba(18, 15, 14, 0.95);
+            padding: 16px;
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 15px;
+            line-height: 24px;
+            letter-spacing: 0em;
+            font-weight: 400;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.95);
+            letter-spacing: 0.01em;
+            line-height: 1.4;
+        }
+
+        .select-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .select-trigger {
+            width: 100%;
+            height: 36px;
+            padding: 0 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            color: rgba(255, 255, 255, 0.95);
+            transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+        }
+
+        .select-trigger:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .select-trigger:focus {
+            outline: none;
+            border-color: rgba(70, 65, 60, 0.3);
+            box-shadow: 0 0 0 3px rgba(70, 65, 60, 0.1);
+        }
+
+        .select-trigger::after {
+            content: '';
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 5px solid rgba(255, 255, 255, 0.5);
+            margin-left: 8px;
+            transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .select-trigger[aria-expanded="true"]::after {
+            transform: rotate(180deg);
+        }
+
+        .select-content {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background: rgba(38, 34, 32, 0.95);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.18), 0 4px 8px rgba(0, 0, 0, 0.12);
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+            padding: 4px;
+        }
+
+        .select-content[data-state="open"] {
+            display: block;
+            animation: fadeIn 150ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .select-item {
+            padding: 8px 12px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.95);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .select-item:hover,
+        .select-item[data-highlighted] {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .select-item[data-selected] {
+            background: rgba(70, 65, 60, 0.4);
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .select-item[data-disabled] {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 4px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: rgba(70, 65, 60, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: rgba(70, 65, 60, 0.8);
+            transform: scale(1.1);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: rgba(70, 65, 60, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            background: rgba(70, 65, 60, 0.8);
+            transform: scale(1.1);
+        }
+
+        .slider-value {
+            min-width: 40px;
+            text-align: right;
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .generate-button {
+            width: 100%;
+            padding: 12px 24px;
+            background: rgba(70, 65, 60, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(70, 65, 60, 0.3);
+            color: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12), 0 0 2px rgba(0, 0, 0, 0.08);
+        }
+
+        .generate-button:hover {
+            background: rgba(70, 65, 60, 0.6);
+            border-color: rgba(70, 65, 60, 0.4);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .generate-button:active {
+            background: rgba(70, 65, 60, 0.8);
+            transform: translateY(1px);
+        }
+
+        .generate-button:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(70, 65, 60, 0.1), 0 2px 4px rgba(0, 0, 0, 0.12), 0 0 2px rgba(0, 0, 0, 0.08);
+        }
+
+        .generate-button:disabled {
+            background: rgba(100, 100, 100, 0.2);
+            border-color: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.35);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        /* Scrollbar styling for select dropdown */
+        .select-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .select-content::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        .select-content::-webkit-scrollbar-thumb {
+            background: rgba(100, 150, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        .select-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 150, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="input-group">
+            <label for="iterations">Number of Iterations</label>
+            <div class="select-wrapper">
+                <button 
+                    class="select-trigger" 
+                    id="iterations-trigger"
+                    aria-expanded="false"
+                    aria-haspopup="listbox"
+                    aria-labelledby="iterations-label"
+                >
+                    <span id="iterations-value">3</span>
+                </button>
+                <div 
+                    class="select-content" 
+                    id="iterations-content"
+                    role="listbox"
+                    data-state="closed"
+                >
+                    <!-- Options will be generated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <div class="slider-group">
+            <label for="spacing">Spacing</label>
+            <div class="slider-container">
+                <input 
+                    type="range" 
+                    id="spacing" 
+                    min="0" 
+                    max="500" 
+                    value="100"
+                    step="10"
+                >
+                <span class="slider-value" id="spacing-value">100</span>
+            </div>
+        </div>
+
+        <button class="generate-button" id="generate-btn">Generate</button>
+    </div>
+
+    <script>
+        const iterationsTrigger = document.getElementById('iterations-trigger');
+        const iterationsValue = document.getElementById('iterations-value');
+        const iterationsContent = document.getElementById('iterations-content');
+        const spacingSlider = document.getElementById('spacing');
+        const spacingValue = document.getElementById('spacing-value');
+        const generateButton = document.getElementById('generate-btn');
+
+        let selectedIterations = 3;
+
+        // Generate select options (1-50)
+        for (let i = 1; i <= 50; i++) {
+            const item = document.createElement('div');
+            item.className = 'select-item';
+            item.setAttribute('role', 'option');
+            item.setAttribute('data-value', i);
+            item.textContent = i;
+            if (i === 3) {
+                item.setAttribute('data-selected', 'true');
+            }
+            item.addEventListener('click', () => {
+                selectedIterations = i;
+                iterationsValue.textContent = i;
+                iterationsContent.setAttribute('data-state', 'closed');
+                iterationsTrigger.setAttribute('aria-expanded', 'false');
+                
+                // Update selected state
+                iterationsContent.querySelectorAll('.select-item').forEach(opt => {
+                    opt.removeAttribute('data-selected');
+                });
+                item.setAttribute('data-selected', 'true');
+            });
+            iterationsContent.appendChild(item);
+        }
+
+        // Toggle select dropdown
+        iterationsTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = iterationsContent.getAttribute('data-state') === 'open';
+            if (isOpen) {
+                iterationsContent.setAttribute('data-state', 'closed');
+                iterationsTrigger.setAttribute('aria-expanded', 'false');
+            } else {
+                iterationsContent.setAttribute('data-state', 'open');
+                iterationsTrigger.setAttribute('aria-expanded', 'true');
+            }
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!iterationsTrigger.contains(e.target) && !iterationsContent.contains(e.target)) {
+                iterationsContent.setAttribute('data-state', 'closed');
+                iterationsTrigger.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        // Keyboard navigation
+        iterationsTrigger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                const isOpen = iterationsContent.getAttribute('data-state') === 'open';
+                iterationsContent.setAttribute('data-state', isOpen ? 'closed' : 'open');
+                iterationsTrigger.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                iterationsContent.setAttribute('data-state', 'open');
+                iterationsTrigger.setAttribute('aria-expanded', 'true');
+            }
+        });
+
+        // Update spacing value display
+        spacingSlider.addEventListener('input', (e) => {
+            spacingValue.textContent = e.target.value;
+        });
+
+        // Handle generate button click
+        generateButton.addEventListener('click', () => {
+            const iterations = selectedIterations;
+            const spacing = parseInt(spacingSlider.value, 10);
+
+            if (iterations < 1 || iterations > 50) {
+                alert('Please enter a number between 1 and 50');
+                return;
+            }
+
+            // Send message to plugin code
+            parent.postMessage({
+                pluginMessage: {
+                    type: 'generate',
+                    iterations: iterations,
+                    spacing: spacing
+                }
+            }, '*');
+        });
+    </script>
+</body>
+</html>

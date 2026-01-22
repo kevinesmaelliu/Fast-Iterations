@@ -9,6 +9,7 @@ declare global {
             EXAMPLE_API_KEY?: string
         }
     }
+    const __html__: string
 }
 
 // Convert the file into a module by adding an empty export statement

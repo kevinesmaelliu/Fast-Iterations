@@ -1,68 +1,93 @@
-# Figma Plugin Boilerplate
+# Fast Iterations
 
-> A little template for creating Figma plugins with React and TypeScript, while [Vite](https://vitejs.dev) and [esbuild](https://esbuild.github.io) are used to bundle the code. The code contains an example of the sample plugin that creates rectangles on the canvas when user clicks a button.
+> A Figma plugin that generates distinct visual variations of selected frames with unique styling, colors, typography, and spacing.
 
-![A demo of the sample plugin](https://github.com/gnchrv/figma-plugin-boilerplate/assets/10423326/ca1cfdf6-a2fa-4e72-998d-299b3384496c)
+![Fast Iterations Plugin](https://github.com/yourusername/fast-iterations/assets/placeholder.png)
+
+## Features
+
+- **8 Distinct Visual Variations**: Each iteration applies a unique design style
+  - Bold Contrast
+  - Minimal Refined
+  - Editorial Bold
+  - Subtle Elegance
+  - High Energy
+  - Soft Focus
+  - Dramatic Shift
+  - Refined Minimal
+
+- **Smart Property Modification**:
+  - Color shifts (RGB adjustments)
+  - Typography scaling (font sizes)
+  - Spacing variations (padding, gaps, item spacing)
+  - Opacity adjustments
+  - Subtle rotations
+
+- **Recursive Processing**: Automatically processes all nested layers within frames
+
+- **Async Font Loading**: Safely handles font loading to prevent crashes
+
+- **Design System Integration**: UI built with glassmorphism dark mode design system
+
+## Installation
+
+1. Clone this repository
+2. Install dependencies: `npm install`
+3. Build the plugin: `npm run build`
+4. In Figma, go to `Plugins` → `Development` → `Import plugin from manifest…`
+5. Select the `manifest.json` file from this repository
+
+## Development
+
+```bash
+# Development mode (watches for changes)
+npm run dev
+
+# Build for production
+npm run build
+
+# Lint code
+npm run lint
+```
+
+## Usage
+
+1. Select a frame in Figma
+2. Run the plugin: `Plugins` → `Development` → `Fast Iterations` → `Generate Iterations`
+3. Choose the number of iterations (1-50)
+4. Adjust spacing between iterations
+5. Click "Generate"
+
+The plugin will create distinct visual variations of your frame, each with unique styling applied recursively to all nested layers.
 
 ## Project Structure
-The template provides two separate folders to work on the backend logic and the UI independently. Each folder contains its own `tsconfig.json` file and additional configs for the respective bundlers. The `/plugin` folder includes the esbuild configuration file, while the `/ui` folder contains Vite settings.
-
-In the `/plugin` folder, `index.ts` serves as an entry point for the backend logic, while in the `ui/` folder, `main.tsx` serves the same purpose for the UI. Feel free to move things around and add additional structures inside these folders as needed. Don’t forget to adjust the config files in case the entry points are changed.
 
 ```
-figma-plugin-boilerplate/
+fast-iterations/
 ├─ plugin/
-│  ├─ tsconfig.json
-│  ├─ esbuild.msj
-│  ├─ index.ts
-│  ├─ …
+│  ├─ code.ts          # Main plugin logic with variation system
+│  ├─ esbuild.mjs      # Build configuration
+│  └─ tsconfig.json
 ├─ ui/
-│  ├─ tsconfig.json
-│  ├─ tsconfig.node.json
-│  ├─ vite-env.d.ts
-│  ├─ vite.config.ts
-│  ├─ main.tsx
-│  ├─ …
+│  ├─ ui.html          # Plugin UI with design system styling
+│  ├─ src/             # React components (if needed)
+│  └─ ...
+├─ manifest.json       # Figma plugin manifest
+└─ package.json
 ```
 
-## List of Scripts
-There are two sets of commands in `package.json`: one covers the plugin logic and the other is for the UI development. Run `plugin:dev` and `ui:dev` in parallel to track changes from both sides. To build the production code, execute `plugin:build` followed by `ui:build`.
+## Technical Details
 
-```jsonc
-"scripts": {
-    // Plugin (aka backend) related scripts
-    "plugin:tsc":     "tsc -p plugin/tsconfig.json",
-    "plugin:dev":     "npm run esbuild -- watch",
-    "plugin:build":   "npm run plugin:tsc && npm run esbuild -- build",
-
-    // UI scripts
-    "ui:tsc":         "tsc -p ui/tsconfig.json",
-    "ui:dev":         "npm run vite:build -- --watch",
-    "ui:build":       "npm run vite:build && npm run ui:tsc",
-
-    // Technical scripts 
-    "esbuild": "node plugin/esbuild.mjs",
-    "vite:build": "vite build --config ui/vite.config.ts",
-    "lint": "eslint ."
-}
-```
-
-## Development Process
-1. Clone this repository and install developer dependencies using `npm install -D` command.
-2. In Figma, go to `Plugins` → `Development` → `New Plugin…` and enter your plugin name (it can be an arbitary string, it won’t be used anywhere). 
-3. On the same screen, choose the type of the plugin: it could be either `Figma design + FigJam` or just `Figma design`. After that, click “Next“.
-4. Figma suggests different templates depending on which plugin you want to create: `Empty`, `Run once`, `With UI & browser APIs`. Since we’re gonna write our plugin from scratch, you can select any of the three options. 
-5. Click “Save as“ and specify a temporary folder where you'd want to save Figma’s output.
-6. Open that folder, find `manifest.json` and copy the values of the properties called `id` and `editorType`. Paste these values to the `manifest.json` stored in the cloned repository.
-7. Back in Figma, go to `Plugins` → `Manage Plugins…`, find the plugin you’ve created and remove it. 
-8. Then, go to `Plugins` → `Development` → `Import plugin from manifest…` and select `manifest.json` *stored in this repository*.
-9. Write some code, save and build it.
-
-## Plugins Built Upon This Template
-- [Count Layers](https://www.figma.com/community/plugin/900867721222656652/Count-Layers)
-- [Toggle Clip Content](https://www.figma.com/community/plugin/1108861824194364527/Toggle-Clip-Content)
-- [Select Siblings in Auto-Layout](https://www.figma.com/community/plugin/1023271295543606907/Select-Siblings-in-Auto-Layout)
+- **Recursive Node Traversal**: Processes all children recursively
+- **Async Font Loading**: Prevents crashes from missing fonts
+- **Readonly Property Handling**: Uses cloning to modify readonly properties
+- **Design System**: Dark mode glassmorphism UI
 
 ## References
-1. [Figma's introduction to plugin development](https://www.figma.com/plugin-docs/intro/)
-2. [API Reference](https://www.figma.com/plugin-docs/api/api-overview/)
+
+- [Figma Plugin API Documentation](https://www.figma.com/plugin-docs/)
+- [Editing Properties Guide](https://developers.figma.com/docs/plugins/editing-properties/)
+
+## License
+
+MIT
